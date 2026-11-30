@@ -3,24 +3,24 @@ plugins {
 }
 
 android {
-    namespace 'com.mooshim.mooshimeter'
-    compileSdk 36
+    namespace = 'com.mooshim.mooshimeter'
+    compileSdk = 36
 
     defaultConfig {
-        applicationId "com.mooshim.mooshimeter"
-        minSdk 21
-        targetSdk 36
-        versionCode 47
-        versionName "1.0.47"
+        applicationId = "com.mooshim.mooshimeter"
+        minSdk = 21
+        targetSdk = 36
+        versionCode = 47
+        versionName = "1.0.47"
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildFeatures {
-        buildConfig false
+        buildConfig = false
     }
 
     sourceSets {
@@ -29,12 +29,12 @@ android {
     }
 
     lint {
-        abortOnError false
+        abortOnError = false
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled = false
         }
     }
 }

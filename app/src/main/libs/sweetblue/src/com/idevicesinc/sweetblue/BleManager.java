@@ -278,6 +278,7 @@ public final class BleManager
 	 * @deprecated - Refactored to {@link ManagerStateListener}.
 	 */
 	@com.idevicesinc.sweetblue.annotations.Lambda
+	@Deprecated
 	public static interface StateListener
 	{
 		/**
@@ -1208,6 +1209,7 @@ public final class BleManager
 	 *
 	 * @deprecated - This will be removed in version 3. This class has been refactored to {@link ManagerStateListener}.
 	 */
+	@Deprecated
 	public final void setListener_State(@Nullable(Prevalence.NORMAL) final StateListener listener_nullable)
 	{
 		if (listener_nullable == null)
@@ -1246,6 +1248,7 @@ public final class BleManager
 	 *
 	 * @deprecated - This will be removed in version 3. It has been refactored to {@link DeviceStateListener}.
 	 */
+	@Deprecated
 	public final void setListener_DeviceState(@Nullable(Prevalence.NORMAL) final BleDevice.StateListener listener_nullable)
 	{
 		if (listener_nullable == null)
@@ -1372,6 +1375,7 @@ public final class BleManager
 	 *
 	 * @deprecated - This will be removed in version 3. Use {@link ReadWriteListener} instead (it was refactored to be in it's own class file, rather than an inner class).
 	 */
+	@Deprecated
 	public final void setListener_ReadWrite(@Nullable(Prevalence.NORMAL) final com.idevicesinc.sweetblue.BleDevice.ReadWriteListener listener_nullable)
 	{
 		if (listener_nullable != null)
