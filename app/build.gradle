@@ -1,53 +1,26 @@
-buildscript {
-    repositories {
-        maven { url 'https://maven.fabric.io/public' }
-    }
-
-    dependencies {
-        classpath 'io.fabric.tools:gradle:1.+'
-    }
+plugins {
+    id 'com.android.application'
 }
-apply plugin: 'com.android.application'
-apply plugin: 'io.fabric'
-//apply plugin: 'android-apt'
 
 android {
-    compileSdkVersion 25
+    namespace 'com.mooshim.mooshimeter'
+    compileSdk 36
 
-    def versionPropsFile = file('version.properties')
+    defaultConfig {
+        applicationId "com.mooshim.mooshimeter"
+        minSdk 21
+        targetSdk 36
+        versionCode 47
+        versionName "1.0.47"
+    }
 
-    if (versionPropsFile.canRead()) {
-        def Properties versionProps = new Properties()
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
 
-        versionProps.load(new FileInputStream(versionPropsFile))
-        def value = 0
-        def runTasks = gradle.startParameter.taskNames
-        println runTasks
-        if (':app:assembleRelease' in runTasks) {
-            value = 1;
-        }
-
-        def versionMajor = 1
-        def versionMinor = 0
-        def versionPatch = versionProps['VERSION_PATCH'].toInteger() + value
-        def versionBuild = versionProps['VERSION_BUILD'].toInteger() + 1
-        def version_Code = versionProps['VERSION_CODE'].toInteger() + value
-
-        versionProps['VERSION_PATCH'] = versionPatch.toString()
-        versionProps['VERSION_BUILD'] = versionBuild.toString()
-        versionProps['VERSION_CODE'] = version_Code.toString()
-
-        versionProps.store(versionPropsFile.newWriter(), null)
-
-        defaultConfig {
-            applicationId "com.mooshim.mooshimeter"
-            versionCode version_Code
-            versionName "${versionMajor}.${versionMinor}.${versionPatch} (${versionBuild})"
-            minSdkVersion 18
-            targetSdkVersion 19
-        }
-    } else {
-        throw new GradleException("Could not read version.properties!")
+    buildFeatures {
+        buildConfig false
     }
 
     sourceSets {
@@ -55,29 +28,19 @@ android {
         main.res.srcDirs += 'src/main/libs/sweetblue/res'
     }
 
+    lint {
+        abortOnError false
+    }
+
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
         }
     }
 }
 
-repositories {
-    google()
-    mavenCentral()
-    maven { url 'https://maven.fabric.io/public' }
-}
-
 dependencies {
-    implementation 'com.android.support:support-v4:19.1.0'
-    implementation 'me.grantland:autofittextview:0.2.+'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'me.grantland:autofittextview:0.2.1'
     implementation 'com.github.lecho:hellocharts-library:1.5.8@aar'
-    implementation 'com.android.support:appcompat-v7:23.1.1'
-    implementation('com.crashlytics.sdk.android:crashlytics:2.5.7@aar') {
-        transitive = true;
-    }
-    implementation 'com.jakewharton:butterknife:8.2.1'
-    //apt 'com.jakewharton:butterknife-compiler:8.2.1'
 }
-

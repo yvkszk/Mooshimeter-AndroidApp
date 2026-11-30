@@ -50,6 +50,7 @@ import com.idevicesinc.sweetblue.BleDevice;
 import com.idevicesinc.sweetblue.BleManager;
 import com.idevicesinc.sweetblue.BleManagerConfig;
 import com.idevicesinc.sweetblue.utils.BluetoothEnabler;
+import com.idevicesinc.sweetblue.utils.Utils;
 
 import java.util.UUID;
 
@@ -57,6 +58,7 @@ public class ScanActivity extends MyActivity {
     // Defines
     private static String TAG = "ScanActivity";
     private static final int REQ_ENABLE_BT = 0;
+    private static final int REQ_PERMISSIONS = 1;
 
     // GUI Widgets
     private TextView mStatus;
@@ -72,8 +74,6 @@ public class ScanActivity extends MyActivity {
     public void onCreate(Bundle savedInstanceState) {
         requestWindowFeature(Window.FEATURE_INDETERMINATE_PROGRESS);
         super.onCreate(savedInstanceState);
-
-        BluetoothEnabler.start(this);
 
         mBleManager = BleManager.get(this);
         BleManagerConfig tmp = mBleManager.getConfigClone();
@@ -123,6 +123,32 @@ public class ScanActivity extends MyActivity {
         mDeviceScrollView.setClickable(true);
 
         mInflater = LayoutInflater.from(this);
+
+        if(hasScanPermissions()) {
+            BluetoothEnabler.start(this);
+        } else {
+            // Android 12+: Nearby devices.  Older versions: Location.
+            requestPermissions(Utils.getRequiredScanPermissions(), REQ_PERMISSIONS);
+        }
+    }
+
+    private boolean hasScanPermissions() {
+        return Utils.isLocationEnabledForScanning_byRuntimePermissions(this);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if(requestCode != REQ_PERMISSIONS) {
+            return;
+        }
+        if(hasScanPermissions()) {
+            BluetoothEnabler.start(this);
+            startScan();
+        } else {
+            setError("Bluetooth permission denied");
+            Toast.makeText(this, "Mooshimeter needs the Nearby devices (Bluetooth) permission to find your meter.", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -185,7 +211,9 @@ public class ScanActivity extends MyActivity {
         }
         */
         mBleManager.onResume();
-        startScan();
+        if(hasScanPermissions()) {
+            startScan();
+        }
     }
 
     @Override

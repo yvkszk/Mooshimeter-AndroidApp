@@ -56,9 +56,16 @@ public final class P_AndroidBluetoothManager implements P_NativeManagerLayer
     @Override
     public final boolean startDiscovery()
     {
-        if (m_adaptor != null)
+        try
         {
-            return m_adaptor.startDiscovery();
+            if (m_adaptor != null)
+            {
+                return m_adaptor.startDiscovery();
+            }
+        }
+        catch (SecurityException e)
+        {
+            // BLUETOOTH_SCAN not granted (Android 12+)
         }
         return false;
     }
@@ -149,8 +156,15 @@ public final class P_AndroidBluetoothManager implements P_NativeManagerLayer
     @Override
     public String getName()
     {
-        if (m_adaptor != null)
-            return m_adaptor.getName();
+        try
+        {
+            if (m_adaptor != null)
+                return m_adaptor.getName();
+        }
+        catch (SecurityException e)
+        {
+            // BLUETOOTH_CONNECT not granted (Android 12+)
+        }
         return "";
     }
 
@@ -196,8 +210,15 @@ public final class P_AndroidBluetoothManager implements P_NativeManagerLayer
 
     @Override public final Set<BluetoothDevice> getBondedDevices()
     {
-        if (m_adaptor != null)
-            return m_adaptor.getBondedDevices();
+        try
+        {
+            if (m_adaptor != null)
+                return m_adaptor.getBondedDevices();
+        }
+        catch (SecurityException e)
+        {
+            // BLUETOOTH_CONNECT not granted (Android 12+)
+        }
 
         return new HashSet<>(0);
     }

@@ -185,7 +185,7 @@ final class P_BleManager_Listeners
     {
         m_mngr = bleMngr;
 
-        m_mngr.getApplicationContext().registerReceiver(m_receiver, newIntentFilter());
+        androidx.core.content.ContextCompat.registerReceiver(m_mngr.getApplicationContext(), m_receiver, newIntentFilter(), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
 
         m_pollRate = m_mngr.m_config.defaultStatePollRate;
     }

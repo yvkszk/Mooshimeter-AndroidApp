@@ -24,11 +24,16 @@ public class M_Util
     private M_Util() {}
 
     public static boolean shouldShowRequestPermissionRationale(Activity context) {
-        return context.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
+        for( String permission : com.idevicesinc.sweetblue.utils.Utils.getRequiredScanPermissions() ) {
+            if( context.shouldShowRequestPermissionRationale(permission) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void requestPermissions(Activity context, int requestCode) {
-        context.requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, requestCode);
+        context.requestPermissions(com.idevicesinc.sweetblue.utils.Utils.getRequiredScanPermissions(), requestCode);
     }
 
     // TODO - Remove this in version 3.0

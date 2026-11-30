@@ -1,6 +1,6 @@
 package com.mooshim.mooshimeter.common;
 
-import android.os.Environment;
+import android.content.Context;
 
 import com.mooshim.mooshimeter.devices.MooshimeterDeviceBase;
 
@@ -26,11 +26,23 @@ public class LogFile {
 
     static final String mLogDir = "MooshimeterLogs/";
 
-    static {
-        File logdir = new File(Environment.getExternalStorageDirectory(), mLogDir);
+    /**
+     * Log files live in the app-specific external storage directory.  On modern Android versions
+     * (scoped storage) apps can no longer write to the root of shared external storage, and this
+     * directory needs no storage permissions.
+     */
+    public static File getLogDir() {
+        Context c = Util.getRootContext();
+        File base = c.getExternalFilesDir(null);
+        if(base == null) {
+            // External storage unavailable, fall back to internal storage
+            base = c.getFilesDir();
+        }
+        File logdir = new File(base, mLogDir);
         if(!logdir.exists()) {
             logdir.mkdirs();
         }
+        return logdir;
     }
 
     public String getFilePath() {
@@ -45,7 +57,7 @@ public class LogFile {
 
     public File getFile() {
         if(mFile==null) {
-            mFile = new File(Environment.getExternalStorageDirectory(), getFileName());
+            mFile = new File(getLogDir(), getFileName());
         }
         return mFile;
     }

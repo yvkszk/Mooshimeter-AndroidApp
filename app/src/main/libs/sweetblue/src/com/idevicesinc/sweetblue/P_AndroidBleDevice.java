@@ -41,9 +41,16 @@ final class P_AndroidBleDevice implements P_NativeDeviceLayer {
 
     @Override
     public int getBondState() {
-        if (m_native_device != null)
+        try
         {
-            return m_native_device.getBondState();
+            if (m_native_device != null)
+            {
+                return m_native_device.getBondState();
+            }
+        }
+        catch (SecurityException e)
+        {
+            // BLUETOOTH_CONNECT not granted (Android 12+)
         }
         return 0;
     }
@@ -59,9 +66,16 @@ final class P_AndroidBleDevice implements P_NativeDeviceLayer {
 
     @Override public String getName()
     {
-        if (m_native_device != null)
+        try
         {
-            return m_native_device.getName();
+            if (m_native_device != null)
+            {
+                return m_native_device.getName();
+            }
+        }
+        catch (SecurityException e)
+        {
+            // BLUETOOTH_CONNECT not granted (Android 12+)
         }
         return "";
     }

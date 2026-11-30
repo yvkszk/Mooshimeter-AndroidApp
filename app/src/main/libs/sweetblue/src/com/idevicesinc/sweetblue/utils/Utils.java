@@ -51,9 +51,37 @@ public class Utils
 		return Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT;
 	}
 
+	public static boolean isSnowCone()
+	{
+		return Build.VERSION.SDK_INT >= 31; // Build.VERSION_CODES.S
+	}
+
+	/**
+	 * The runtime permissions that must be granted before BLE scanning/connecting works on this
+	 * Android version.  On Android 12+ (API 31) these are the new nearby-devices permissions,
+	 * before that it is location.
+	 */
+	public static String[] getRequiredScanPermissions()
+	{
+		if( isSnowCone() )
+		{
+			return new String[] { "android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT" };
+		}
+		else
+		{
+			return new String[] { Manifest.permission.ACCESS_COARSE_LOCATION };
+		}
+	}
+
 	public static boolean isLocationEnabledForScanning_byManifestPermissions(final Context context)
 	{
-		if( Utils.isMarshmallow() )
+		if( isSnowCone() )
+		{
+			return
+					Utils.hasManifestPermission(context, "android.permission.BLUETOOTH_SCAN") &&
+					Utils.hasManifestPermission(context, "android.permission.BLUETOOTH_CONNECT");
+		}
+		else if( Utils.isMarshmallow() )
 		{
 			return
 					Utils.hasManifestPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ||
@@ -67,7 +95,13 @@ public class Utils
 
 	public static boolean isLocationEnabledForScanning_byRuntimePermissions(final Context context)
 	{
-		if( Utils.isMarshmallow() )
+		if( isSnowCone() )
+		{
+			return
+					context.checkPermission("android.permission.BLUETOOTH_SCAN", android.os.Process.myPid(), android.os.Process.myUid())  == PackageManager.PERMISSION_GRANTED &&
+					context.checkPermission("android.permission.BLUETOOTH_CONNECT", android.os.Process.myPid(), android.os.Process.myUid())  == PackageManager.PERMISSION_GRANTED ;
+		}
+		else if( Utils.isMarshmallow() )
 		{
 			return
 					context.checkPermission(Manifest.permission.ACCESS_COARSE_LOCATION, android.os.Process.myPid(), android.os.Process.myUid())  == PackageManager.PERMISSION_GRANTED ||
@@ -132,7 +166,12 @@ public class Utils
 	 */
 	public static boolean isLocationEnabledForScanning_byOsServices(Context context)
 	{
-		if( Utils.isMarshmallow() )
+		if( isSnowCone() )
+		{
+			// BLUETOOTH_SCAN is declared with "neverForLocation", so location services are not needed on Android 12+
+			return true;
+		}
+		else if( Utils.isMarshmallow() )
 		{
 			if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT )
 			{

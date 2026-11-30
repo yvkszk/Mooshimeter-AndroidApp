@@ -4,11 +4,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
+import androidx.core.content.FileProvider;
 import android.os.Bundle;
 import android.text.method.ScrollingMovementMethod;
 import android.view.MenuItem;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -22,9 +24,6 @@ import com.mooshim.mooshimeter.devices.MooshimeterDeviceBase;
 import com.mooshim.mooshimeter.interfaces.MooshimeterControlInterface;
 import com.mooshim.mooshimeter.interfaces.MooshimeterDelegate;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 
 public class DownloadLogActivity extends MyActivity implements MooshimeterDelegate{
 	// BLE
@@ -33,11 +32,11 @@ public class DownloadLogActivity extends MyActivity implements MooshimeterDelega
     private boolean mDone = false;
     private Context mContext;
 
-    @BindView(R.id.tw_file) TextView filename_text;
-    @BindView(R.id.tw_info) TextView progress_text;
-    @BindView(R.id.tw_log) TextView log_text;
-    @BindView(R.id.pb_progress) ProgressBar progress_bar;
-    @BindView(R.id.share_button) ImageButton share_button;
+    private TextView filename_text;
+    private TextView progress_text;
+    private TextView log_text;
+    private ProgressBar progress_bar;
+    private ImageButton share_button;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -62,7 +61,23 @@ public class DownloadLogActivity extends MyActivity implements MooshimeterDelega
         mLog = mMeter.getLogInfo(logIndex);
 
         setContentView(R.layout.activity_downloadlog);
-        ButterKnife.bind(this);
+        filename_text = (TextView) findViewById(R.id.tw_file);
+        progress_text = (TextView) findViewById(R.id.tw_info);
+        log_text      = (TextView) findViewById(R.id.tw_log);
+        progress_bar  = (ProgressBar) findViewById(R.id.pb_progress);
+        share_button  = (ImageButton) findViewById(R.id.share_button);
+        share_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shareButtonClicked();
+            }
+        });
+        findViewById(R.id.delete_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                deleteButtonClicked();
+            }
+        });
 
         filename_text.setText(mLog.getFile().getAbsolutePath());
 
@@ -80,22 +95,21 @@ public class DownloadLogActivity extends MyActivity implements MooshimeterDelega
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
-    @OnClick(R.id.share_button)
     public void shareButtonClicked() {
         if(mDone) {
             Intent intent = new Intent(Intent.ACTION_SEND);
             intent.setType("text/plain");
             intent.putExtra(Intent.EXTRA_SUBJECT, mLog.getFileName());
             intent.putExtra(Intent.EXTRA_TEXT, "This is a logfile from a Mooshimeter.");
-            Uri uri = Uri.fromFile(mLog.getFile());
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", mLog.getFile());
             intent.putExtra(Intent.EXTRA_STREAM, uri);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(intent, "Send email..."));
         } else {
             Toast.makeText(this,"Cannot share file until download complete!",Toast.LENGTH_LONG).show();
         }
     }
 
-    @OnClick(R.id.delete_button)
     public void deleteButtonClicked() {
         if(mMeter.mBuildTime < 1520000000) {
             Toast.makeText(this,"Not supported in this firmware version - update firmware.",Toast.LENGTH_LONG).show();

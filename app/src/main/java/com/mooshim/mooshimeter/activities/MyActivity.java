@@ -4,6 +4,12 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.mooshim.mooshimeter.common.Util;
 import com.mooshim.mooshimeter.devices.BLEDeviceBase;
@@ -82,6 +88,46 @@ public abstract class MyActivity extends Activity {
     protected void onCreate(Bundle bundle) {
         Log.d(cname(), "onCreate");
         super.onCreate(bundle);
+    }
+
+    /*
+     * Apps targeting Android 15+ are drawn edge-to-edge, so the content would otherwise end up
+     * underneath the status bar, navigation bar and display cutouts.  Pad the content view with
+     * whatever system insets are left over after the action bar has taken its share.
+     */
+    private void applyWindowInsets() {
+        final View content = findViewById(android.R.id.content);
+        if(content == null) {
+            return;
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(content, new androidx.core.view.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsetsCompat onApplyWindowInsets(View v, WindowInsetsCompat insets) {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                                             | WindowInsetsCompat.Type.displayCutout());
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            }
+        });
+        ViewCompat.requestApplyInsets(content);
+    }
+
+    @Override
+    public void setContentView(int layoutResID) {
+        super.setContentView(layoutResID);
+        applyWindowInsets();
+    }
+
+    @Override
+    public void setContentView(View view) {
+        super.setContentView(view);
+        applyWindowInsets();
+    }
+
+    @Override
+    public void setContentView(View view, ViewGroup.LayoutParams params) {
+        super.setContentView(view, params);
+        applyWindowInsets();
     }
 
     @Override
